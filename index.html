@@ -1,0 +1,291 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>نظام إدارة المعلم </title>
+    <link href="https://fonts.googleapis.com/css2?family=Amiri:wght@700&family=Cairo:wght@400;600&display=swap" rel="stylesheet">
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/html2pdf.js/0.10.1/html2pdf.bundle.min.js"></script>
+
+    <style>
+        :root {
+            --islamic-green: #1b5e20;
+            --gold-leaf: #c5a059;
+            --cream-bg: #fdfaf5;
+            --text-dark: #2c3e50;
+        }
+
+        body {
+            font-family: 'Cairo', sans-serif;
+            background-color: var(--cream-bg);
+            background-image: url("https://www.transparenttextures.com/patterns/arabesque.png");
+            margin: 0; padding: 10px; color: var(--text-dark);
+            -webkit-text-size-adjust: 100%;
+        }
+
+        .container { width: 100%; max-width: 600px; margin: auto; box-sizing: border-box; }
+
+        h2, h3 {
+            font-family: 'Amiri', serif;
+            color: var(--islamic-green);
+            text-align: center;
+            border-bottom: 2px solid var(--gold-leaf);
+            padding-bottom: 10px;
+            font-size: 1.5rem;
+        }
+
+        .card {
+            background: #fff;
+            border-radius: 20px;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.05);
+            padding: 20px;
+            margin-bottom: 20px;
+            border: 1.5px solid rgba(197, 160, 89, 0.3);
+            position: relative;
+            box-sizing: border-box;
+        }
+
+        .card::before {
+            content: "";
+            position: absolute;
+            top: 0; right: 0; bottom: 0;
+            width: 6px;
+            background: var(--islamic-green);
+            border-radius: 0 20px 20px 0;
+        }
+
+        label { font-weight: 600; display: block; margin-top: 15px; color: var(--islamic-green); font-size: 14px; }
+
+        input, textarea, select {
+            width: 100%; padding: 12px; margin-top: 5px;
+            border: 1.5px solid #eee; border-radius: 12px;
+            font-family: 'Cairo', sans-serif; font-size: 16px;
+            background: #fafafa; transition: 0.3s; box-sizing: border-box;
+            display: block;
+        }
+
+        .stars { display: flex; flex-direction: row-reverse; gap: 8px; margin-top: 10px; justify-content: flex-end; }
+        .star { font-size: 32px; cursor: pointer; color: #e0e0e0; transition: 0.3s; }
+        .star.selected { color: var(--gold-leaf); }
+
+        .btn-send {
+            background: var(--islamic-green); color: #fff; border: none; width: 100%;
+            padding: 15px; border-radius: 15px; font-size: 18px; font-weight: bold;
+            margin-top: 20px; cursor: pointer; box-shadow: 0 4px 10px rgba(27, 94, 32, 0.2);
+            -webkit-tap-highlight-color: transparent;
+        }
+
+        .student-row {
+            background: #fff; padding: 12px 15px; border-radius: 12px; margin: 8px 0;
+            display: flex; justify-content: space-between; align-items: center;
+            cursor: pointer; border: 1px solid #eee; font-size: 14px;
+            gap: 10px;
+        }
+
+        .student-row span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; flex: 1; }
+
+        .details-pane { display: none; padding: 5px 0; }
+
+        .history-card {
+            background: #fff; border-right: 4px solid var(--gold-leaf);
+            border-radius: 10px; padding: 12px; margin-bottom: 10px;
+            box-shadow: 0 2px 5px rgba(0,0,0,0.03); font-size: 13px; line-height: 1.7;
+        }
+
+        .row-item { margin-bottom: 4px; border-bottom: 1px solid #f9f9f9; padding-bottom: 2px; }
+        .row-item b { color: var(--islamic-green); }
+
+        .btn-pdf {
+            background: #fdfaf5; color: var(--gold-leaf); border: 1px solid var(--gold-leaf);
+            padding: 6px 10px; border-radius: 8px; font-size: 11px; cursor: pointer;
+            font-weight: bold; white-space: nowrap;
+        }
+
+        #pdf-container { position: absolute; left: -9999px; }
+    </style>
+</head>
+
+<body>
+
+<div class="container">
+    <div class="card" onkeydown="handleEnter(event)">
+        <h2>✨ تسجيل الحصة ✨</h2>
+
+        <label>👤 اسم الطالب:</label>
+        <input id="name" placeholder="أدخل اسم الطالب..." tabindex="1">
+
+        <label>⏱️ مدة الحصة:</label>
+        <select id="duration" tabindex="2">
+            <option>30 دقيقة</option>
+            <option>45 دقيقة</option>
+            <option selected>ساعة كاملة</option>
+            <option>ساعة ونصف</option>
+        </select>
+
+        <label>⭐ تقييم الأداء:</label>
+        <div class="stars">
+            <span class="star" onclick="setStar(5)">★</span>
+            <span class="star" onclick="setStar(4)">★</span>
+            <span class="star" onclick="setStar(3)">★</span>
+            <span class="star" onclick="setStar(2)">★</span>
+            <span class="star" onclick="setStar(1)">★</span>
+        </div>
+
+        <label>📖 ما تم إنجازه:</label>
+        <textarea id="progress" rows="2" placeholder="أدخل تفاصيل الدرس..." tabindex="3"></textarea>
+
+        <label>📝 الواجب المطلوب:</label>
+        <textarea id="homework" rows="2" placeholder="أدخل المهمة القادمة..." tabindex="4"></textarea>
+
+        <label>✨ كلمات للأهل وملاحظات:</label>
+        <input id="dua" placeholder="وفقه الله..." tabindex="5">
+
+        <button id="btnSubmit" class="btn-send" onclick="submitData()" tabindex="6">إرسال التقرير عبر واتساب 🚀</button>
+    </div>
+
+    <div class="card">
+        <h3>📊 أرشيف الدروس المحفوظة</h3>
+        <div id="archiveList"></div>
+    </div>
+</div>
+
+<div id="pdf-container">
+    <div id="pdf-content" style="width: 700px; padding: 40px; border: 15px solid #1b5e20; background: #fff; direction: rtl;">
+        <h1 style="text-align: center; color: #1b5e20; font-family: 'Amiri'; border-bottom: 3px double #c5a059;">سِجِلّ الدروس التعليمي</h1>
+        <div id="pdf-header" style="margin: 20px 0; font-size: 20px;"></div>
+        <div id="pdf-body"></div>
+        <div style="margin-top: 40px; text-align: center; border-top: 1px solid #eee; padding-top: 10px; color: #1b5e20;">بارك الله فيكم وفي جهودكم</div>
+    </div>
+</div>
+
+<script>
+    let stars = 0;
+
+    function handleEnter(e) {
+        if (e.key === "Enter") {
+            const current = e.target;
+            const tabIndex = parseInt(current.getAttribute('tabindex'));
+            if (current.tagName === "TEXTAREA" && e.shiftKey) return;
+            if (tabIndex && tabIndex < 6) {
+                e.preventDefault();
+                const next = document.querySelector(`[tabindex="${tabIndex + 1}"]`);
+                if(next) next.focus();
+            } else if (tabIndex === 6) { submitData(); }
+        }
+    }
+
+    function setStar(n) {
+        stars = n;
+        document.querySelectorAll(".star").forEach((s, i) => s.classList.toggle("selected", (4-i) < n));
+    }
+
+    function submitData() {
+        const name = document.getElementById("name").value.trim();
+        if (!name || stars === 0) return alert("يرجى ملء الاسم والتقييم");
+
+        const data = {
+            id: Date.now(),
+            name,
+            date: new Date().toLocaleDateString("ar-EG"),
+            duration: document.getElementById("duration").value,
+            stars,
+            progress: document.getElementById("progress").value,
+            homework: document.getElementById("homework").value,
+            dua: document.getElementById("dua").value
+        };
+
+        let db = JSON.parse(localStorage.getItem("teacher_db") || "[]");
+        db.push(data);
+        localStorage.setItem("teacher_db", JSON.stringify(db));
+
+        const text = `✨ تَقْرِيرُ الحِصَّةِ ✨\n\n👤 الطالب: ${data.name}\n📅 التاريخ: ${data.date}\n⏱️ المدة: ${data.duration}\n⭐ التقييم: ${"⭐".repeat(stars)}\n📖 الإنجاز: ${data.progress}\n📝 الواجب: ${data.homework}\n✨ ملاحظة: ${data.dua}\n\nبارك الله في جهودكم 🙏`;
+        window.open("https://api.whatsapp.com/send?text=" + encodeURIComponent(text));
+        
+        update();
+        document.getElementById("name").value = "";
+        document.getElementById("progress").value = "";
+        document.getElementById("homework").value = "";
+        document.getElementById("dua").value = "";
+        setStar(0);
+        document.getElementById("name").focus();
+    }
+
+    function update() {
+        let db = JSON.parse(localStorage.getItem("teacher_db") || "[]");
+        db.sort((a, b) => b.id - a.id);
+        const list = document.getElementById("archiveList");
+        const students = [...new Set(db.map(i => i.name))];
+        list.innerHTML = students.length === 0 ? "<p style='text-align:center; color:#999; font-size:14px;'>لا يوجد سجلات حالياً</p>" : "";
+
+        students.forEach(name => {
+            const h = db.filter(x => x.name === name);
+            list.innerHTML += `
+                <div class="student-row" onclick="toggle('${name}')">
+                    <span><b>${name}</b> <small>(${h.length})</small></span>
+                    <div style="display:flex; gap:6px;">
+                        <button class="btn-pdf" onclick="downloadPDF(event, '${name}')">📥 PDF</button>
+                        <button class="btn-pdf" onclick="deleteStudent(event, '${name}')">🗑️ حذف</button>
+                    </div>
+                </div>
+                <div id="box-${name}" class="details-pane">
+                    ${h.map(i => `
+                        <div class="history-card">
+                            <div class="row-item">📅 <b>التاريخ:</b> ${i.date} | ⏱️ <b>المدة:</b> ${i.duration}</div>
+                            <div class="row-item">⭐ <b>التقييم:</b> ${"⭐".repeat(i.stars)}</div>
+                            <div class="row-item">📖 <b>الإنجاز:</b> ${i.progress}</div>
+                            <div class="row-item">📝 <b>الواجب:</b> ${i.homework}</div>
+                            <div class="row-item">✨ <b>ملاحظة:</b> ${i.dua}</div>
+                        </div>
+                    `).join("")}
+                </div>`;
+        });
+    }
+
+    function deleteStudent(e, name) {
+        e.stopPropagation();
+        if (!confirm("هل تريد حذف جميع سجلات الطالب؟")) return;
+
+        let db = JSON.parse(localStorage.getItem("teacher_db") || "[]");
+        db = db.filter(x => x.name !== name);
+        localStorage.setItem("teacher_db", JSON.stringify(db));
+
+        update();
+    }
+
+    function downloadPDF(e, name) {
+        e.stopPropagation();
+        const db = JSON.parse(localStorage.getItem("teacher_db") || "[]");
+        const h = db.filter(x => x.name === name).sort((a,b) => b.id - a.id);
+
+        document.getElementById('pdf-header').innerHTML = `<b>اسم الطالب:</b> ${name} <br> <b>إجمالي الحصص:</b> ${h.length}`;
+        document.getElementById('pdf-body').innerHTML = h.map(i => `
+            <div style="border-bottom: 1px solid #c5a059; padding: 15px 0;">
+                <div style="color: #1b5e20;"><b>التاريخ:</b> ${i.date} | <b>المدة:</b> ${i.duration}</div>
+                <div><b>التقييم:</b> ${"⭐".repeat(i.stars)}</div>
+                <div><b>الإنجاز:</b> ${i.progress}</div>
+                <div><b>الواجب:</b> ${i.homework}</div>
+                <div style="font-style: italic; color: #666;"><b>ملاحظة:</b> ${i.dua}</div>
+            </div>
+        `).join("");
+
+        const element = document.getElementById('pdf-content');
+        const opt = {
+            margin: 0.5,
+            filename: `تقرير_الطالب_${name}.pdf`,
+            image: { type: 'jpeg', quality: 0.98 },
+            html2canvas: { scale: 2 },
+            jsPDF: { unit: 'in', format: 'letter', orientation: 'portrait' }
+        };
+        html2pdf().set(opt).from(element).save();
+    }
+
+    function toggle(id) {
+        const el = document.getElementById("box-" + id);
+        el.style.display = (el.style.display === "block") ? "none" : "block";
+    }
+
+    update();
+</script>
+
+</body>
+</html>
